@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>CiteBlanco – Juego de normas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #e5f3ff 0, #fef7ff 40%, #f5f5f7 100%);
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      background: #ffffff;
+      max-width: 520px;
+      width: 100%;
+      border-radius: 22px;
+      padding: 18px 18px 22px;
+      box-shadow:
+        0 18px 40px rgba(15, 23, 42, 0.12),
+        0 0 0 1px rgba(148, 163, 184, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header {
+      position: relative;
+      border-radius: 18px;
+      padding: 14px 14px 16px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #cfe7ff, #f8d4f0);
+      overflow: hidden;
+    }
+
+    .header::before,
+    .header::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(0.5px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .header::before {
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(255,255,255,0.85), transparent 60%);
+      top: -40px;
+      right: -10px;
+    }
+
+    .header::after {
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(255,255,255,0.7), transparent 60%);
+      bottom: -40px;
+      left: -30px;
+    }
+
+    .header-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-align: center;
+      color: #ffffff;
+      text-shadow:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #111827;
+      text-align: center;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .section {
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #60a5fa, #f472b6);
+      box-shadow: 0 0 0 3px rgba(191, 219, 254, 0.65);
+    }
+
+    .section-help {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      border-radius: 14px;
+      border: 1px solid #d1d5db;
+      padding: 10px 11px;
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    textarea:focus {
+      border-color: #60a5fa;
+      box-shadow:
+        0 0 0 1px rgba(96, 165, 250, 0.8),
+        0 0 0 5px rgba(191, 219, 254, 0.7);
+      background: #ffffff;
+    }
+
+    select {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    select:focus {
+      border-color: #fb7185;
+      box-shadow:
+        0 0 0 1px rgba(248, 113, 113, 0.8),
+        0 0 0 4px rgba(254, 226, 226, 0.8);
+      background: #ffffff;
+    }
+
+    .buttons-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 999px;
+      border: none;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-width: 120px;
+      transition:
+        transform 0.05s ease,
+        box-shadow 0.05s ease,
+        background 0.15s ease,
+        opacity 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #60a5fa, #fb7da7);
+      color: white;
+      box-shadow:
+        0 8px 18px rgba(56, 189, 248, 0.45),
+        0 0 0 1px rgba(255,255,255,0.4) inset;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: #374151;
+      border: 1px solid #c7d2fe;
+      flex: 1;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      min-width: 0;
+      box-shadow: none;
+      background: #e5e7eb;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-primary:disabled,
+    .btn-small:disabled {
+      background: #e5e7eb;
+      color: #9ca3af;
+      box-shadow: none;
+      cursor: not-allowed;
+      border-color: #d1d5db;
+    }
+
+    .notice {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-top: 6px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .info-box {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 12px 12px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .info-box::before {
+      content: "";
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #60a5fa, #fb7da7);
+      opacity: 0.8;
+    }
+
+    .info-text {
+      font-size: 0.85rem;
+      color: #4b5563;
+      line-height: 1.4;
+    }
+
+    .players-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .player-btn {
+      background: #f3f4ff;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.05s ease, box-shadow 0.05s ease, opacity 0.1s ease;
+    }
+
+    .player-btn:hover {
+      background: #e5edff;
+      box-shadow: 0 3px 6px rgba(148,163,184,0.25);
+    }
+
+    .player-btn:active {
+      transform: scale(0.97);
+      box-shadow: none;
+      background: #e5e7eb;
+    }
+
+    .player-btn.revealed {
+      opacity: 0.55;
+      background: #e5e7eb;
+    }
+
+    .card {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      margin-bottom: 8px;
+      border: 1px solid #e5e7eb;
+      min-height: 80px;
+    }
+
+    .card-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .card-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .rule-text {
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #111827;
+    }
+
+    .rule-highlight {
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+
+    .empty-text {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #6b7280;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .counter {
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    .tables-info {
+      font-size: 0.83rem;
+      color: #374151;
+      margin-bottom: 10px;
+      line-height: 1.4;
+      background: #f3f4ff;
+      border-radius: 12px;
+      padding: 8px 10px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .order-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .order-select {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      background: #f9fafb;
+    }
+
+    @media (max-width: 400px) {
+      .app {
+        padding: 14px 12px 18px;
+        border-radius: 20px;
+      }
+      .header {
+        padding: 10px 10px 12px;
+      }
+      .title {
+        font-size: 1.45rem;
+      }
+      .rule-text {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-inner">
+        <div class="title" id="main-title">CiteBlanco</div>
+        <div class="subtitle">Este es vuestro blanco de normas</div>
+      </div>
+    </div>
+
+    <!-- VISTA 1: CONFIGURACIÓN -->
+    <div id="setup-view">
+      <div class="section">
+        <div class="section-title">1. Escribe los nombres</div>
+        <div class="section-help">
+          Escribe los nombres de quienes vayan a jugar. Separados por líneas o comas.
+          Si hay dos mesas, primero las personas de la mesa 1 y luego las de la mesa 2.
+        </div>
+        <textarea id="names-input" placeholder="Ejemplo:
+Ana
+Lucía
+María
+Sara"></textarea>
+      </div>
+
+      <div class="section">
+        <div class="section-title">2. Número de mesas</div>
+        <div class="section-help">
+          Seleccionad si en esta comida estáis en una sola mesa o en dos mesas.
+        </div>
+        <select id="tables-select">
+          <option value="1">1 mesa</option>
+          <option value="2">2 mesas</option>
+        </select>
+      </div>
+
+      <div class="buttons-row">
+        <button class="btn-primary" id="btn-start">Crear partida</button>
+        <button class="btn-secondary" id="btn-demo">Rellenar ejemplo</button>
+      </div>
+      <div class="notice">
+        Recomendación: la persona que tenga el móvil lo acerque al pecho y lo vaya pasando en silencio.
+      </div>
+    </div>
+
+    <!-- VISTA 2: JUEGO -->
+    <div id="game-view" class="hidden">
+      <div class="section">
+        <div class="section-title">1. Pasad el móvil, una por una</div>
+        <div class="section-help">
+          Cada persona toca solo su nombre para ver si tiene la norma o es el CiteBlanco. Si vuelve a tocar su nombre, se oculta su rol.
+        </div>
+
+        <div class="info-box">
+          <div class="info-text" id="info-text">
+            Ronda creada. Pasad el móvil y que cada una toque su nombre cuando le toque.
+          </div>
+        </div>
+
+        <div id="blancos-info" class="info-box hidden">
+          <div class="info-text" id="blancos-text"></div>
+        </div>
+
+        <div class="section-title" style="margin-bottom:4px;">Mesas</div>
+        <div id="tables-info" class="tables-info"></div>
+
+        <div class="section-title" style="margin-bottom: 6px;">Jugadoras</div>
+        <div id="players-list" class="players-list"></div>
+
+        <div class="card">
+          <div class="card-label">Información para:</div>
+          <div class="card-name" id="card-name">Nadie todavía</div>
+          <div id="card-content">
+            <div class="rule-text empty-text">
+              Cuando te toque, pulsa tu nombre en la lista para ver tu papel.
+            </div>
+          </div>
+        </div>
+
+        <div id="order-box" class="info-box hidden" style="margin-top:10px;">
+          <div class="info-text" id="order-text"></div>
+        </div>
+
+        <div class="footer-row">
+          <div class="counter" id="rule-counter">0 / 0 normas usadas</div>
+          <div class="order-controls">
+            <button class="btn-small" id="btn-toggle-blancos">Nº CiteBlancos</button>
+            <label for="order-mode-select" style="font-size:0.75rem;">Orden:</label>
+            <select id="order-mode-select" class="order-select">
+              <option value="alternate">Alternar mesas</option>
+              <option value="bytable">Mesa a mesa</option>
+            </select>
+            <button class="btn-small" id="btn-show-order" disabled>Orden de inicio</button>
+            <button class="btn-small" id="btn-new-round">Nueva ronda</button>
+            <button class="btn-small" id="btn-change-names">Cambiar nombres</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // NORMAS + PISTAS
+    // hint vacío ("") = al CiteBlanco solo se le muestra "Eres el CiteBlanco."
+    // ============================================
+    const RULES = [
+      // ===== TUS 28 NORMAS CITEMA ORIGINALES =====
+      {
+        text: "Palabras de tres sílabas sin la A ni la B.",
+        hint: "Escucha… y cuenta. 👂"
+      },
+      {
+        text: "Animales que tengan tres colores.",
+        hint: "Huella de animal. 🐾"
+      },
+      {
+        text: "Animales que se empleen como domésticos aunque no lo parezcan.",
+        hint: "Lo sieeeeento, eres blanco. 😶‍🌫️"
+      },
+      {
+        text: "Colores que aparecen en vuestros carteles.",
+        hint: "Levanta un poco la vista. 👀⬆️"
+      },
+      {
+        text: "Dibujos o figuras que tenéis en los carteles.",
+        hint: "Levanta un poco la vista. 👀⬆️"
+      },
+      {
+        text: "Palabras típicas de Citema.",
+        hint: "Seguro que algo te suena. 🔊"
+      },
+      {
+        text: "Palabras típicas de algún terapeuta.",
+        hint: "Seguro que algo te suena. 🔊"
+      },
+      {
+        text: "Palabras que empiecen por la última letra de la palabra anterior.",
+        hint: "Es importante escuchar al compañero. 👂➡️"
+      },
+      {
+        text: "Meses que tengan fechas importantes.",
+        hint: "Qué buenas épocas del año. 📅✨"
+      },
+      {
+        text: "Accesorios que se coloquen en animales.",
+        hint: "Si no… puede acabar mal. 🐶🎀"
+      },
+      {
+        text: "Elementos decorativos que hay en Citema.",
+        hint: "Lo sieeeeento, eres blanco. 😶‍🌫️"
+      },
+      {
+        text: "Peliculas donde atraviesen puertas enormes.",
+        hint: "Ponte a recordar qué tienen en común… 🎬🚪"
+      },
+      {
+        text: "Profesiones que tengan uniformes llamativos.",
+        hint: "Lo sieeeeento, eres blanco. 😶‍🌫️"
+      },
+      {
+        text: "Palabras que tengan por lo menos 6 letras y no tengan R ni E.",
+        hint: "Lo sieeeeento, eres blanco. 😶‍🌫️"
+      },
+      {
+        text: "A una isla desierta me llevaría…",
+        hint: ""
+      },
+      {
+        text: "Logos de marcas que tengan color azul.",
+        hint: ""
+      },
+      {
+        text: "En una bolsa de playa me cabe…",
+        hint: ""
+      },
+      {
+        text: "Cosas que salían en el test de las siluetas.",
+        hint: "Seguro que alguna risa te echaste. 😄"
+      },
+      {
+        text: "Juegos que consistan en lanzar cosas.",
+        hint: "¡Cuidado! 🎯"
+      },
+      {
+        text: "Colores de partes de arriba que llevéis en la mesa.",
+        hint: "Levanta un poco la barbilla. 👀⬆️"
+      },
+      {
+        text: "Deportes que se practiquen en césped.",
+        hint: ""
+      },
+      {
+        text: "Deportes que jueguen con pelotas pequeñas.",
+        hint: ""
+      },
+      {
+        text: "Deportes que se necesite un instrumento para golpear una pelota.",
+        hint: ""
+      },
+      {
+        text: "Marcas que son rivales… (si el primero dice Iphone, el segundo dice Samsung; el tercero dice McDonalds, el cuarto Burger King… por ejemplo).",
+        hint: "Ojito al detalle. 👀"
+      },
+      {
+        text: "Personas que estén en la mesa que tengan apellido largo (si se os acaban, que por lo menos cuele).",
+        hint: ""
+      },
+      {
+        text: "Maneras de calentar una casa.",
+        hint: ""
+      },
+      {
+        text: "Profesiones de riesgo.",
+        hint: ""
+      },
+      {
+        text: "Profesiones que se tienen que hacer acompañado.",
+        hint: ""
+      },
+
+      // ===== 40 NORMAS NEUTRAS (SIN LA DE COMIDA DULCE) =====
+      {
+        text: "Objetos que normalmente se guardan en un cajón.",
+        hint: "Piensa en lo que desaparece cuando ordenas."
+      },
+      {
+        text: "Palabras que tengan exactamente 4 letras.",
+        hint: "Aquí menos es más… pero tampoco tan poco."
+      },
+      {
+        text: "Cosas que huelen bien.",
+        hint: "Una pista suave… igual que el olor."
+      },
+      {
+        text: "Cosas que hacen ruido al usarse.",
+        hint: "Escucha el entorno, igual encuentras la idea."
+      },
+      {
+        text: "Objetos que se puedan llevar en un bolsillo.",
+        hint: "Piensa pequeño, pero útil."
+      },
+      {
+        text: "Cosas que se pueden soplar.",
+        hint: "No es cumplir años… pero casi."
+      },
+      {
+        text: "Animales que sean más activos por la noche.",
+        hint: "A veces la pista sale cuando se apagan las luces."
+      },
+      {
+        text: "Palabras que empiecen por la misma letra que tu nombre.",
+        hint: "Un guiño personal nunca viene mal."
+      },
+      {
+        text: "Lugares donde hace frío.",
+        hint: "Piensa en sitios donde tirita hasta la idea."
+      },
+      {
+        text: "Objetos que se puedan abrir.",
+        hint: "Todo tiene una puerta si sabes buscarla."
+      },
+      {
+        text: "Colores que no aparezcan en la ropa de nadie.",
+        hint: "Echa un vistazo rápido… y luego imagina."
+      },
+      {
+        text: "Partes de una casa.",
+        hint: "Visualiza un plano en tu cabeza."
+      },
+      {
+        text: "Cosas que se hunden en el agua.",
+        hint: "Algunas ideas pesan más que otras."
+      },
+      {
+        text: "Objetos que tengan tapa.",
+        hint: "Algo siempre está tapando algo."
+      },
+      {
+        text: "Palabras que tengan doble consonante (ll, rr, nn, etc.).",
+        hint: "Van de dos en dos… si escuchas bien."
+      },
+      {
+        text: "Cosas que pueden romperse fácilmente.",
+        hint: "A veces basta un pequeño toque."
+      },
+      {
+        text: "Cosas redondas.",
+        hint: "La pista… da vueltas."
+      },
+      {
+        text: "Cosas que se usen para escribir.",
+        hint: "Piensa en aquello que deja huella."
+      },
+      {
+        text: "Cosas que hagan luz.",
+        hint: "Una idea que ilumina… nunca falla."
+      },
+      {
+        text: "Palabras relacionadas con la música.",
+        hint: "Si afinas un poco… sale sola."
+      },
+      {
+        text: "Cosas que se puedan cerrar con llave.",
+        hint: "Una pista cerrada… o no."
+      },
+      {
+        text: "Objetos que se puedan lanzar sin romperse.",
+        hint: "Algo ligero… o resistente."
+      },
+      {
+        text: "Cosas que se encuentran en una mochila.",
+        hint: "Piensa en lo que llevarías un día cualquiera."
+      },
+      {
+        text: "Cosas que hacen sombra.",
+        hint: "Algo que tapa un poco la luz."
+      },
+      {
+        text: "Animales que vivan en el agua.",
+        hint: "La pista… nada sola."
+      },
+      {
+        text: "Palabras que empiecen por consonante.",
+        hint: "Una idea firme, sin aire al principio."
+      },
+      {
+        text: "Objetos que den calor.",
+        hint: "Piensa en algo que abrace sin brazos."
+      },
+      {
+        text: "Cosas que se pueden tirar a la basura.",
+        hint: "Algo que deja de servir… pero sirve de pista."
+      },
+      {
+        text: "Cosas que se encuentran en la calle.",
+        hint: "A veces la pista está a paso rápido."
+      },
+      {
+        text: "Cosas que puedes ver desde una ventana.",
+        hint: "Tan simple como mirar… pero sin mirar."
+      },
+      {
+        text: "Cosas que tienen botones.",
+        hint: "Algo que esperarías pulsar."
+      },
+      {
+        text: "Objetos que se enchufan.",
+        hint: "Conexión… pero no emocional."
+      },
+      {
+        text: "Cosas que flotan.",
+        hint: "Ligera, ligera… ya verás."
+      },
+      {
+        text: "Cosas que se arrastran para mover.",
+        hint: "A veces no hace falta levantar."
+      },
+      {
+        text: "Palabras que tengan una sola sílaba.",
+        hint: "Corto, directo… y fácil de decir."
+      },
+      {
+        text: "Cosas que hacen vibrar algo al usarse.",
+        hint: "Si lo notas temblar… ya está."
+      },
+      {
+        text: "Cosas asociadas al verano.",
+        hint: "Piensa en sol… sin decir sol."
+      },
+      {
+        text: "Objetos que tengan números escritos.",
+        hint: "Algo que cuenta… sin contarlo."
+      },
+      {
+        text: "Cosas que se abren tirando de ellas.",
+        hint: "La pista está… al otro lado."
+      },
+
+      // ===== 30 NORMAS DE MATERIAL ESCOLAR =====
+      {
+        text: "Objetos que se usan para medir algo.",
+        hint: "Piensa en lo que marca límites sin que nadie lo vea venir."
+      },
+      {
+        text: "Cosas que suelen perderse en una mochila.",
+        hint: "Lo típico que desaparece cuando más lo necesitas."
+      },
+      {
+        text: "Objetos que sirven para borrar.",
+        hint: "Algo que hace que lo que sobra deje de estar."
+      },
+      {
+        text: "Materiales que hacen ruido al usarse.",
+        hint: "A veces el sonido delata más de lo que parece."
+      },
+      {
+        text: "Cosas que tienen tapas o fundas.",
+        hint: "Algo que guarda algo… aunque no lo parezca."
+      },
+      {
+        text: "Objetos que suelen estar hechos de madera.",
+        hint: "Algo que antes fue una cosa muy distinta."
+      },
+      {
+        text: "Cosas que se usan para unir otras cosas.",
+        hint: "Piensa en lo que une partes sin esfuerzo."
+      },
+      {
+        text: "Objetos con puntas.",
+        hint: "Hay objetos que avisan solo con su forma."
+      },
+      {
+        text: "Cosas que pueden girar.",
+        hint: "Todo lo que puede girar tiene su propia lógica."
+      },
+      {
+        text: "Material escolar que tenga color metálico.",
+        hint: "Lo brillante no siempre hace ruido, pero llama."
+      },
+      {
+        text: "Cosas que se puedan apilar.",
+        hint: "Piensa en cosas que se sostienen unas sobre otras."
+      },
+      {
+        text: "Objetos que tengan muelle.",
+        hint: "A veces algo pequeño rebota más de la cuenta."
+      },
+      {
+        text: "Cosas que se guardan enrolladas.",
+        hint: "Hay cosas que se guardan dando vueltas."
+      },
+      {
+        text: "Objetos que se puedan pegar.",
+        hint: "Piensa en lo que se queda contigo sin decir nada."
+      },
+      {
+        text: "Material que sirve para presentar algo.",
+        hint: "Lo que enseña también necesita mostrarse bien."
+      },
+      {
+        text: "Objetos que se puedan cortar.",
+        hint: "A veces basta un pequeño gesto para separar."
+      },
+      {
+        text: "Cosas que se usan para colorear.",
+        hint: "Piensa en lo que da color incluso a un mal día."
+      },
+      {
+        text: "Material con líneas rectas dibujadas.",
+        hint: "Hay líneas que están ahí solo para ayudarte."
+      },
+      {
+        text: "Cosas que tengan partes movibles.",
+        hint: "Todo lo que tiene partes móviles habla por sí solo."
+      },
+      {
+        text: "Objetos que tengan tapa abatible.",
+        hint: "Hay tapas que ocultan más de lo que parece."
+      },
+      {
+        text: "Material escolar que tenga un trozo de metal.",
+        hint: "Pequeños detalles pueden destacar sin querer."
+      },
+      {
+        text: "Cosas que hagan un clic al usarse.",
+        hint: "Ese clic no es casual, suele significar algo."
+      },
+      {
+        text: "Objetos que se puedan enrollar en la mano.",
+        hint: "Algo que se adapta a la forma de tu mano."
+      },
+      {
+        text: "Material escolar que se pueda estirar.",
+        hint: "Hay cosas que dan más de sí sin que lo notes."
+      },
+      {
+        text: "Cosas que se puedan cerrar con presión.",
+        hint: "No todo lo que se cierra necesita llave."
+      },
+      {
+        text: "Material que sirva para señalar algo.",
+        hint: "A veces señalar cambia más que hablar."
+      },
+      {
+        text: "Objetos que tengan varias piezas pequeñas.",
+        hint: "Lo pequeño, unido, se convierte en algo mayor."
+      },
+      {
+        text: "Cosas que se usan para guardar otras cosas pequeñas.",
+        hint: "Piensa en lugares donde lo mínimo se guarda."
+      },
+      {
+        text: "Material que pueda romperse si lo doblas.",
+        hint: "Basta doblar mal algo para que deje de servir."
+      },
+      {
+        text: "Cosas del estuche que tengan forma alargada.",
+        hint: "Piensa en lo que asoma en un estuche sin molestar."
+      },
+
+      // ===== 25 NORMAS DE PELÍCULAS =====
+      {
+        text: "Películas donde salga un ratón.",
+        hint: "Algo pequeño puede cambiar toda una historia."
+      },
+      {
+        text: "Películas donde llueva de forma notable.",
+        hint: "Hay escenas que casi te hacen sentir el clima."
+      },
+      {
+        text: "Películas donde aparezca un lago.",
+        hint: "El agua tranquila suele esconder cosas."
+      },
+      {
+        text: "Películas donde aparezca alguien con traje formal.",
+        hint: "A veces basta un detalle elegante para que destaque."
+      },
+      {
+        text: "Películas que empiecen con una voz narrando.",
+        hint: "Escuchar antes de ver ya te da una pista."
+      },
+      {
+        text: "Películas donde haya una puerta importante para la trama.",
+        hint: "Hay cosas que se abren y cierran en momentos clave."
+      },
+      {
+        text: "Películas donde alguien pierda un objeto.",
+        hint: "Algo que desaparece puede mover toda la historia."
+      },
+      {
+        text: "Películas donde aparezca un tren.",
+        hint: "Hay escenas que pasan muy rápido si no estás atento."
+      },
+      {
+        text: "Películas donde haya una escena en un puente.",
+        hint: "Lo que une dos lugares suele tener mucho peso."
+      },
+      {
+        text: "Películas donde haya un cambio de ciudad.",
+        hint: "No todas las historias se quedan en el mismo sitio."
+      },
+      {
+        text: "Películas donde un personaje use un paraguas.",
+        hint: "Lo que protege a veces también destaca."
+      },
+      {
+        text: "Películas donde un personaje toque un instrumento.",
+        hint: "Escuchar antes de hablar ayuda a reconocerlo."
+      },
+      {
+        text: "Películas donde aparezca un mapa.",
+        hint: "A veces la historia está dibujada."
+      },
+      {
+        text: "Películas donde haya un mensaje escrito importante.",
+        hint: "Hay frases que cambian todo aunque parezcan normales."
+      },
+      {
+        text: "Películas donde alguien se esconda.",
+        hint: "Lo que no se ve también cuenta."
+      },
+      {
+        text: "Películas con un personaje que lleve sombrero.",
+        hint: "Un detalle arriba puede decir mucho."
+      },
+      {
+        text: "Películas donde haya una escena con nieve.",
+        hint: "Cuando todo se ve más blanco, algo suele pasar."
+      },
+      {
+        text: "Películas que tengan un baile.",
+        hint: "Hay momentos que se mueven sin correr."
+      },
+      {
+        text: "Películas donde aparezca un coche viejo.",
+        hint: "Lo antiguo también llama la atención en pantalla."
+      },
+      {
+        text: "Películas donde un personaje tome una decisión difícil.",
+        hint: "A veces el silencio vale más que la escena."
+      },
+      {
+        text: "Películas donde aparezca un periódico.",
+        hint: "Hay cosas que al abrirse hacen más ruido del que crees."
+      },
+      {
+        text: "Películas donde se vea la luna claramente.",
+        hint: "Lo que está arriba también puede ser protagonista."
+      },
+      {
+        text: "Películas donde aparezca una bicicleta.",
+        hint: "Dos ruedas pueden contar mucho sin hablar."
+      },
+      {
+        text: "Películas con una escena en la cocina.",
+        hint: "Hay lugares donde todo cambia de forma."
+      },
+      {
+        text: "Películas donde alguien lea un libro.",
+        hint: "A veces leer es más importante que hablar."
+      }
+    ];
+
+    // ============================================
+    // ESTADO Y LÓGICA DEL JUEGO
+    // ============================================
+    let players = [];
+    let revealedPlayers = new Set();
+    let citeBlancos = new Set();
+    let currentNumCiteBlancos = 0;
+    let currentRuleIndex = null;
+    let usedRuleIndices = new Set();
+    let numTables = 1;
+    let mesa1 = [];
+    let mesa2 = [];
+    let currentVisibleIndex = null;
+
+    const setupView = document.getElementById("setup-view");
+    const gameView = document.getElementById("game-view");
+    const namesInput = document.getElementById("names-input");
+    const tablesSelect = document.getElementById("tables-select");
+    const btnStart = document.getElementById("btn-start");
+    const btnDemo = document.getElementById("btn-demo");
+    const playersListEl = document.getElementById("players-list");
+    const tablesInfoEl = document.getElementById("tables-info");
+    const infoTextEl = document.getElementById("info-text");
+    const cardNameEl = document.getElementById("card-name");
+    const cardContentEl = document.getElementById("card-content");
+    const ruleCounterEl = document.getElementById("rule-counter");
+    const btnNewRound = document.getElementById("btn-new-round");
+    const btnChangeNames = document.getElementById("btn-change-names");
+    const btnShowOrder = document.getElementById("btn-show-order");
+    const orderModeSelect = document.getElementById("order-mode-select");
+    const orderBox = document.getElementById("order-box");
+    const orderTextEl = document.getElementById("order-text");
+    const blancosInfoEl = document.getElementById("blancos-info");
+    const blancosTextEl = document.getElementById("blancos-text");
+    const btnToggleBlancos = document.getElementById("btn-toggle-blancos");
+
+    function parseNames(text) {
+      const raw = text
+        .split(/[,;\n]/)
+        .map((n) => n.trim())
+        .filter((n) => n.length > 0);
+      return raw;
+    }
+
+    function updateRuleCounter() {
+      ruleCounterEl.textContent = `${usedRuleIndices.size} / ${RULES.length} normas usadas`;
+    }
+
+    function chooseNewRuleIndex() {
+      if (RULES.length === 0) {
+        currentRuleIndex = null;
+        return;
+      }
+      if (usedRuleIndices.size === RULES.length) {
+        usedRuleIndices.clear();
+      }
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * RULES.length);
+      } while (usedRuleIndices.has(idx));
+      usedRuleIndices.add(idx);
+      currentRuleIndex = idx;
+      updateRuleCounter();
+    }
+
+    function getNumCiteBlancos(n) {
+      if (n <= 4) {
+        return 1;
+      } else if (n <= 7) {
+        const r = Math.random();
+        return r < 0.7 ? 1 : 2;
+      } else if (n <= 9) {
+        const r = Math.random();
+        return r < 0.3 ? 2 : 3;
+      } else if (n <= 12) {
+        const r = Math.random();
+        if (r < 0.10) return 2;
+        if (r < 0.85) return 3;
+        return 4;
+      } else {
+        const r = Math.random();
+        if (r < 0.15) return 3;
+        if (r < 0.85) return 4;
+        return 5;
+      }
+    }
+
+    function chooseCiteBlancos() {
+      citeBlancos = new Set();
+      const n = players.length;
+      if (n === 0) return;
+      const target = Math.min(getNumCiteBlancos(n), n);
+      currentNumCiteBlancos = target;
+      while (citeBlancos.size < target) {
+        const idx = Math.floor(Math.random() * n);
+        citeBlancos.add(idx);
+      }
+    }
+
+    function assignTables() {
+      mesa1 = [];
+      mesa2 = [];
+      if (numTables === 1) {
+        players.forEach((_, index) => mesa1.push(index));
+      } else {
+        const mid = Math.ceil(players.length / 2);
+        players.forEach((_, index) => {
+          if (index < mid) mesa1.push(index);
+          else mesa2.push(index);
+        });
+      }
+    }
+
+    function renderTablesInfo() {
+      if (numTables === 1) {
+        const namesMesa1 = mesa1.map((idx) => players[idx]).join(", ");
+        tablesInfoEl.innerHTML = `<strong>Mesa única:</strong> ${namesMesa1}`;
+      } else {
+        const namesMesa1 = mesa1.map((idx) => players[idx]).join(", ") || "—";
+        const namesMesa2 = mesa2.map((idx) => players[idx]).join(", ") || "—";
+        tablesInfoEl.innerHTML =
+          `<strong>Mesa 1:</strong> ${namesMesa1}<br>` +
+          `<strong>Mesa 2:</strong> ${namesMesa2}`;
+      }
+    }
+
+    function renderPlayersList() {
+      playersListEl.innerHTML = "";
+      players.forEach((name, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = name;
+        btn.className = "player-btn";
+        if (revealedPlayers.has(index)) {
+          btn.classList.add("revealed");
+        }
+        btn.addEventListener("click", () => handlePlayerClick(index));
+        playersListEl.appendChild(btn);
+      });
+    }
+
+    function setCardEmpty() {
+      cardNameEl.textContent = "Nadie todavía";
+      cardContentEl.innerHTML =
+        '<div class="rule-text empty-text">Cuando te toque, pulsa tu nombre en la lista para ver tu papel.</div>';
+    }
+
+    function handlePlayerClick(index) {
+      if (index < 0 || index >= players.length) return;
+
+      if (currentVisibleIndex === index) {
+        currentVisibleIndex = null;
+        setCardEmpty();
+        return;
+      }
+
+      const name = players[index];
+      currentVisibleIndex = index;
+      revealedPlayers.add(index);
+      renderPlayersList();
+
+      cardNameEl.textContent = name;
+
+      if (currentRuleIndex === null) {
+        cardContentEl.innerHTML =
+          '<div class="rule-text empty-text">No hay norma definida. Hablad con la persona adulta para revisar la configuración.</div>';
+        return;
+      }
+
+      const rule = RULES[currentRuleIndex];
+
+      if (citeBlancos.has(index)) {
+        if (rule.hint && rule.hint.trim() !== "") {
+          cardContentEl.innerHTML = `
+            <div class="rule-text">
+              <span class="rule-highlight">Eres el CiteBlanco.</span><br/><br/>
+              ${rule.hint}
+            </div>
+          `;
+        } else {
+          cardContentEl.innerHTML = `
+            <div class="rule-text">
+              <span class="rule-highlight">Eres el CiteBlanco.</span>
+            </div>
+          `;
+        }
+      } else {
+        cardContentEl.innerHTML = `
+          <div class="rule-text">
+            <span class="rule-highlight">No eres el CiteBlanco.</span><br/><br/>
+            La norma de esta ronda es:<br/><br/>
+            “${rule.text}”
+          </div>
+        `;
+      }
+
+      if (revealedPlayers.size === players.length) {
+        btnShowOrder.disabled = false;
+        infoTextEl.textContent =
+          "Todas habéis visto vuestro papel. Podéis pulsar “Orden de inicio” para ver quién empieza en cada mesa.";
+      }
+    }
+
+    function startGameWithNames(names) {
+      players = names;
+      revealedPlayers.clear();
+      citeBlancos.clear();
+      usedRuleIndices.clear();
+      currentVisibleIndex = null;
+      numTables = parseInt(tablesSelect.value, 10) || 1;
+      chooseNewRuleIndex();
+      chooseCiteBlancos();
+      assignTables();
+      renderTablesInfo();
+      renderPlayersList();
+      setCardEmpty();
+      btnShowOrder.disabled = true;
+      orderBox.classList.add("hidden");
+      orderTextEl.textContent = "";
+      blancosInfoEl.classList.add("hidden");
+      blancosTextEl.textContent = "";
+      infoTextEl.textContent =
+        "Ronda creada. Pasad el móvil y que cada una toque su nombre cuando le toque. Si volvéis a tocar vuestro nombre, se oculta el rol.";
+      setupView.classList.add("hidden");
+      gameView.classList.remove("hidden");
+    }
+
+    function createFromInput() {
+      const names = parseNames(namesInput.value);
+      if (names.length < 2) {
+        alert("Escribe al menos dos nombres para empezar la partida.");
+        return;
+      }
+      startGameWithNames(names);
+    }
+
+    function loadDemoNames() {
+      namesInput.value = "Ana\nLucía\nMaría\nSara\nPaula\nCarmen";
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function generateTurnOrder(mode) {
+      const order = [];
+      if (numTables === 1) {
+        const indices = shuffle([...mesa1]);
+        indices.forEach((idx) => order.push({ mesa: 1, index: idx }));
+        return order;
+      }
+
+      if (mode === "alternate") {
+        const a = shuffle([...mesa1]);
+        const b = shuffle([...mesa2]);
+        const maxLen = Math.max(a.length, b.length);
+        for (let i = 0; i < maxLen; i++) {
+          if (i < a.length) order.push({ mesa: 1, index: a[i] });
+          if (i < b.length) order.push({ mesa: 2, index: b[i] });
+        }
+      } else {
+        const firstMesa = Math.random() < 0.5 ? 1 : 2;
+        const secondMesa = firstMesa === 1 ? 2 : 1;
+        const indices1 = firstMesa === 1 ? mesa1 : mesa2;
+        const indices2 = firstMesa === 1 ? mesa2 : mesa1;
+
+        indices1.forEach((idx) => order.push({ mesa: firstMesa, index: idx }));
+        indices2.forEach((idx) => order.push({ mesa: secondMesa, index: idx }));
+      }
+      return order;
+    }
+
+    function showTurnOrder() {
+      const mode = orderModeSelect.value;
+      const order = generateTurnOrder(mode);
+      if (order.length === 0) return;
+
+      const modeText =
+        mode === "alternate" ? "alternando mesas" : "mesa a mesa";
+
+      let html = `<strong>Orden sugerido (${modeText}):</strong><br/>`;
+      order.forEach((item, idx) => {
+        const mesaLabel =
+          numTables === 1 ? "Mesa" : `Mesa ${item.mesa}`;
+        const name = players[item.index];
+        html += `${idx + 1}) ${mesaLabel} – ${name}<br/>`;
+      });
+      orderTextEl.innerHTML = html;
+      orderBox.classList.remove("hidden");
+    }
+
+    function newRoundSameNames() {
+      if (players.length === 0) return;
+      revealedPlayers.clear();
+      citeBlancos.clear();
+      currentVisibleIndex = null;
+      chooseNewRuleIndex();
+      chooseCiteBlancos();
+      assignTables();
+      renderTablesInfo();
+      renderPlayersList();
+      setCardEmpty();
+      btnShowOrder.disabled = false;
+      orderBox.classList.add("hidden");
+      orderTextEl.textContent = "";
+      blancosInfoEl.classList.add("hidden");
+      blancosTextEl.textContent = "";
+      infoTextEl.textContent =
+        "Nueva ronda con los mismos nombres. Volved a pasar el móvil para que cada una vea su papel.";
+    }
+
+    function goBackToNames() {
+      gameView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+      setCardEmpty();
+      infoTextEl.textContent = "";
+      orderBox.classList.add("hidden");
+      orderTextEl.textContent = "";
+      blancosInfoEl.classList.add("hidden");
+      blancosTextEl.textContent = "";
+      revealedPlayers.clear();
+      citeBlancos.clear();
+      usedRuleIndices.clear();
+      currentVisibleIndex = null;
+      updateRuleCounter();
+    }
+
+    function toggleBlancosInfo() {
+      if (blancosInfoEl.classList.contains("hidden")) {
+        blancosTextEl.textContent =
+          `En esta ronda hay ${currentNumCiteBlancos} CiteBlanco(s).`;
+        blancosInfoEl.classList.remove("hidden");
+      } else {
+        blancosInfoEl.classList.add("hidden");
+        blancosTextEl.textContent = "";
+      }
+    }
+
+    btnStart.addEventListener("click", createFromInput);
+    btnDemo.addEventListener("click", loadDemoNames);
+    btnNewRound.addEventListener("click", newRoundSameNames);
+    btnChangeNames.addEventListener("click", goBackToNames);
+    btnShowOrder.addEventListener("click", showTurnOrder);
+    btnToggleBlancos.addEventListener("click", toggleBlancosInfo);
+
+    updateRuleCounter();
+  </script>
+</body>
+</html>
